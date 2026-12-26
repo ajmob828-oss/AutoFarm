@@ -1,0 +1,208 @@
+--[[
+    Autofarm GUI - Rayfield
+]]
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+    Name = "Be A Youtuber GUI",
+    LoadingTitle = "Be A Youtuber Script",
+    LoadingSubtitle = "by Slyzen",
+    ConfigurationSaving = {
+        Enabled = false
+    },
+    KeySystem = false
+})
+
+local Tab = Window:CreateTab("Autofarm", 4483362458)
+local GiveTab = Window:CreateTab("Give", 4483362458)
+local CreditsTab = Window:CreateTab("Credits", 4483362458)
+
+-- State
+local craftRunning = false
+local claimRunning = false
+
+-- ==================== AUTOFARM TAB ====================
+
+-- Auto Verify Youtuber
+Tab:CreateToggle({
+    Name = "Auto Verify Youtuber",
+    CurrentValue = false,
+    Flag = "CraftFuse",
+    Callback = function(Value)
+        craftRunning = Value
+        if craftRunning then
+            task.spawn(function()
+                while craftRunning do
+                    local args = {
+                        [1] = {
+                            [1] = "SK8T3R",
+                            [2] = "SK8T3R",
+                            [3] = "SK8T3R",
+                            [4] = "SK8T3R",
+                            [5] = "SK8T3R",
+                            [6] = "SK8T3R"
+                        }
+                    }
+                    pcall(function()
+                        game:GetService("ReplicatedStorage"):WaitForChild("events"):WaitForChild("craftFuse"):InvokeServer(unpack(args))
+                    end)
+                    task.wait(0)
+                end
+            end)
+        end
+    end,
+})
+
+-- Upload + Claim Autofarm
+Tab:CreateToggle({
+    Name = "Upload + Claim Autofarm",
+    CurrentValue = false,
+    Flag = "UploadClaim",
+    Callback = function(Value)
+        claimRunning = Value
+        if claimRunning then
+            task.spawn(function()
+                while claimRunning do
+                    pcall(function()
+                        game:GetService("ReplicatedStorage"):WaitForChild("events"):WaitForChild("uploadAll"):FireServer()
+                    end)
+                    task.wait(0)
+                    pcall(function()
+                        game:GetService("ReplicatedStorage"):WaitForChild("events"):WaitForChild("claimAll"):FireServer()
+                    end)
+                end
+            end)
+        end
+    end,
+})
+
+-- Note under Upload + Claim
+Tab:CreateLabel("Note: You need a magnet from the shop on your youtubers")
+
+-- ==================== GIVE TAB ====================
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local events = ReplicatedStorage:WaitForChild("events", 10)
+local buyGear = events and events:WaitForChild("buyGear", 5)
+
+if not buyGear then
+    Rayfield:Notify({
+        Title = "Error",
+        Content = "events.buyGear not found",
+        Duration = 5
+    })
+else
+    local GEAR = "Hot Sauce"
+    local AMOUNTS = {
+        -9e9,
+        -2e9,
+        -2147483648,
+        -9e12,
+        -9e18,
+        -9e30,
+        -1e100,
+        -1e300
+    }
+    local amountIndex = 1
+
+    local function nextAmount()
+        local a = AMOUNTS[amountIndex]
+        amountIndex = amountIndex + 1
+        if amountIndex > #AMOUNTS then amountIndex = 1 end
+        return a
+    end
+
+    local function giveOnce(amt)
+        amt = amt or nextAmount()
+        pcall(function()
+            buyGear:FireServer(GEAR, amt)
+        end)
+    end
+
+    local autoGive = false
+    local autoThread = nil
+
+    -- Give
+    GiveTab:CreateButton({
+        Name = "Give",
+        Callback = function()
+            giveOnce()
+        end
+    })
+
+    -- Give x100
+    GiveTab:CreateButton({
+        Name = "Give x100",
+        Callback = function()
+            task.spawn(function()
+                for i = 1, 100 do
+                    giveOnce()
+                    if i % 20 == 0 then task.wait() end
+                end
+            end)
+        end
+    })
+
+    -- Give x1000
+    GiveTab:CreateButton({
+        Name = "Give x1000",
+        Callback = function()
+            task.spawn(function()
+                for i = 1, 1000 do
+                    giveOnce()
+                    if i % 25 == 0 then task.wait() end
+                end
+            end)
+        end
+    })
+
+    -- Give Turbo x1000
+    GiveTab:CreateButton({
+        Name = "Give Turbo x1000",
+        Callback = function()
+            task.spawn(function()
+                for i = 1, 1000 do
+                    giveOnce()
+                end
+            end)
+        end
+    })
+
+    -- Auto Give Money
+    GiveTab:CreateToggle({
+        Name = "Auto Give Money",
+        CurrentValue = false,
+        Flag = "AutoGiveMoney",
+        Callback = function(state)
+            autoGive = state
+            if state then
+                if autoThread then
+                    pcall(function() task.cancel(autoThread) end)
+                end
+                autoThread = task.spawn(function()
+                    while autoGive do
+                        giveOnce()
+                        task.wait(0.02)
+                    end
+                end)
+            else
+                if autoThread then
+                    pcall(function() task.cancel(autoThread) end)
+                    autoThread = nil
+                end
+            end
+        end
+    })
+end
+
+-- ==================== CREDITS TAB ====================
+
+CreditsTab:CreateLabel("Made by SLYZEN")
+CreditsTab:CreateLabel("SLYZENGG ON DISCORD")
+
+Rayfield:Notify({
+    Title = "Autofarm Loaded",
+    Content = "All features ready",
+    Duration = 4
+})
